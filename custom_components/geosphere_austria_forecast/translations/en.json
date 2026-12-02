@@ -1,0 +1,23 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Location is already configured"
+        },
+        "error": {
+            "cannot_connect": "Failed to connect",
+            "outside_coverage": "The location is outside the area covered by the GeoSphere Austria forecast model.",
+            "unknown": "Unexpected error"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "location": "Location"
+                },
+                "data_description": {
+                    "location": "The location to get the forecast for"
+                },
+                "description": "Choose the location for the forecast."
+            }
+        }
+    }
+}

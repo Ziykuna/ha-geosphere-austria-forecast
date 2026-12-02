@@ -1,0 +1,15 @@
+{
+  "domain": "geosphere_austria_forecast",
+  "name": "GeoSphere Austria Forecast",
+  "categories": ["weather_alerts.forecasts"],
+  "codeowners": ["@Ziykuna"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "documentation": "https://github.com/Ziykuna/ha-geosphere-austria-forecast",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Ziykuna/ha-geosphere-austria-forecast/issues",
+  "loggers": ["zamg"],
+  "requirements": ["zamg>=0.5.0"],
+  "version": "0.1.0"
+}
