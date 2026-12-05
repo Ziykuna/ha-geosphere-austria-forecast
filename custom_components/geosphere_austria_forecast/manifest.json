@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/Ziykuna/ha-geosphere-austria-forecast/issues",
   "loggers": ["zamg"],
   "requirements": ["zamg>=0.5.0"],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
