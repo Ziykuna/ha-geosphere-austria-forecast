@@ -67,6 +67,8 @@ The hourly forecast starts with the current hour and includes:
 - Air pressure at sea level
 - Wind speed, wind gust speed, and wind bearing
 
+Clear hours are shown as clear night when the sun is below the horizon at the location.
+
 All values are forecasts from the weather model, not measurements. Precipitation and wind gusts in a forecast entry cover the hour that ends at its time. For example, the entry for 14:00 shows the precipitation and the strongest wind gust expected between 13:00 and 14:00. The other values are expected for the time of the entry.
 
 To use the hourly forecast in automations and templates, use the [`weather.get_forecasts`](https://www.home-assistant.io/integrations/weather/#examples) action. The weather integration documentation shows an example.
@@ -80,7 +82,6 @@ GeoSphere Austria allows 240 forecast requests per hour and 5 per second. Adding
 ## Known limitations
 
 - Only an hourly forecast is available. The integration does not provide a daily forecast.
-- The weather condition is shown as GeoSphere Austria provides it. Clear skies at night are shown as sunny.
 - Values that the hourly forecast of Home Assistant has no field for, such as sunshine duration, global radiation, and snow line, are not provided.
 - The GeoSphere Austria service can be slow to respond. Adding a location can take up to a minute.
 

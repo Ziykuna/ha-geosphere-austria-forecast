@@ -95,6 +95,63 @@ async def test_current_hour(
     assert entity.attributes.get(ATTR_WEATHER_WIND_GUST_SPEED) == wind_gust_speed
 
 
+# Sunrise on 2026-09-26 is at 04:48 UTC in Pixendorf and at 05:13 UTC in Bregenz.
+PIXENDORF = (48.2877, 15.98486)
+BREGENZ = (47.5031, 9.7471)
+
+
+@pytest.mark.parametrize(
+    ("location", "now", "state", "forecast_conditions"),
+    [
+        pytest.param(
+            PIXENDORF,
+            "2026-09-26T04:10:00+00:00",
+            STATE_UNKNOWN,
+            ["sunny", "sunny"],
+            id="after_sunrise",
+        ),
+        pytest.param(
+            BREGENZ,
+            "2026-09-26T04:10:00+00:00",
+            STATE_UNKNOWN,
+            ["clear-night", "sunny"],
+            id="before_sunrise",
+        ),
+        pytest.param(
+            BREGENZ,
+            "2026-09-26T05:10:00+00:00",
+            "clear-night",
+            ["sunny", "partlycloudy"],
+            id="state_before_sunrise",
+        ),
+    ],
+)
+@pytest.mark.usefixtures("mock_nwp_client")
+async def test_clear_night(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+    now: str,
+    state: str,
+    forecast_conditions: list[str],
+) -> None:
+    """Test clear hours before sunrise at the location are clear-night."""
+    freezer.move_to(now)
+    await init_integration(hass, mock_config_entry)
+
+    assert hass.states.get(ENTITY_ID).state == state
+    response = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        SERVICE_GET_FORECASTS,
+        {ATTR_ENTITY_ID: ENTITY_ID, "type": "hourly"},
+        blocking=True,
+        return_response=True,
+    )
+    assert [
+        forecast["condition"] for forecast in response[ENTITY_ID]["forecast"][:2]
+    ] == forecast_conditions
+
+
 async def test_next_hour_without_request(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,

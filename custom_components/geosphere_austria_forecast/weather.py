@@ -4,14 +4,19 @@ from datetime import datetime, timedelta
 import math
 from typing import override
 
+from astral import Observer
 from zamg import NwpForecastRecord, symbol_to_condition
 
 from homeassistant.components.weather import (
+    ATTR_CONDITION_CLEAR_NIGHT,
+    ATTR_CONDITION_SUNNY,
     Forecast,
     SingleCoordinatorWeatherEntity,
     WeatherEntityFeature,
 )
 from homeassistant.const import (
+    SUN_EVENT_SUNRISE,
+    SUN_EVENT_SUNSET,
     UnitOfPrecipitationDepth,
     UnitOfPressure,
     UnitOfSpeed,
@@ -20,6 +25,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_utc_time_change
+from homeassistant.helpers.sun import get_observer_astral_event_next
 from homeassistant.util import dt as dt_util
 
 from .coordinator import (
@@ -57,6 +63,16 @@ def _record_at(
     )
 
 
+def _condition(record: NwpForecastRecord, observer: Observer) -> str | None:
+    """Return the condition, with clear-night when the sun is down."""
+    condition = symbol_to_condition(record.symbol)
+    if condition == ATTR_CONDITION_SUNNY and get_observer_astral_event_next(
+        observer, SUN_EVENT_SUNRISE, record.valid_time
+    ) < get_observer_astral_event_next(observer, SUN_EVENT_SUNSET, record.valid_time):
+        return ATTR_CONDITION_CLEAR_NIGHT
+    return condition
+
+
 def _wind(record: NwpForecastRecord) -> tuple[float | None, float | None]:
     """Return the wind speed and the direction the wind comes from."""
     if record.wind_u is None or record.wind_v is None:
@@ -71,12 +87,12 @@ def _wind(record: NwpForecastRecord) -> tuple[float | None, float | None]:
     ) % 360
 
 
-def _to_forecast(record: NwpForecastRecord) -> Forecast:
+def _to_forecast(record: NwpForecastRecord, observer: Observer) -> Forecast:
     """Convert a forecast record to a Home Assistant forecast."""
     wind_speed, wind_bearing = _wind(record)
     return Forecast(
         datetime=record.valid_time.isoformat(),
-        condition=symbol_to_condition(record.symbol),
+        condition=_condition(record, observer),
         native_temperature=record.temperature,
         humidity=record.relative_humidity,
         cloud_coverage=record.cloud_cover,
@@ -107,6 +123,7 @@ class GeoSphereAustriaForecastWeather(
         super().__init__(coordinator)
         self._attr_unique_id = coordinator.config_entry.entry_id
         self._attr_device_info = coordinator.device_info
+        self._observer = Observer(coordinator.latitude, coordinator.longitude)
 
     @override
     async def async_added_to_hass(self) -> None:
@@ -134,7 +151,7 @@ class GeoSphereAustriaForecastWeather(
         """Return the current condition."""
         if (record := self._record) is None:
             return None
-        return symbol_to_condition(record.symbol)
+        return _condition(record, self._observer)
 
     @property
     @override
@@ -202,7 +219,7 @@ class GeoSphereAustriaForecastWeather(
         """Return the hourly forecast from the hour in progress on."""
         now = dt_util.utcnow()
         return [
-            _to_forecast(record)
+            _to_forecast(record, self._observer)
             for record in self.coordinator.data.records
             if record.valid_time > now
         ]

@@ -104,12 +104,18 @@ def six_locations(hass: HomeAssistant) -> list[MockConfigEntry]:
 
 
 @pytest.fixture
-def mock_config_entry() -> MockConfigEntry:
+def location() -> tuple[float, float]:
+    """Return the latitude and longitude of the location."""
+    return 48.2877, 15.98486
+
+
+@pytest.fixture
+def mock_config_entry(location: tuple[float, float]) -> MockConfigEntry:
     """Return a mock config entry for one location."""
     return MockConfigEntry(
         domain=DOMAIN,
         title="Pixendorf",
         entry_id="01JZ4Q1GE0SPHERE0000000000",
-        data={CONF_LATITUDE: 48.2877, CONF_LONGITUDE: 15.98486},
+        data={CONF_LATITUDE: location[0], CONF_LONGITUDE: location[1]},
         unique_id="48.2850-15.9802",
     )
