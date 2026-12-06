@@ -11,7 +11,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    TimestampDataUpdateCoordinator,
+    UpdateFailed,
+)
 
 from .const import DOMAIN, MAX_REQUESTS_PER_SECOND, REQUEST_SLOTS
 
@@ -27,7 +30,7 @@ type GeoSphereAustriaForecastConfigEntry = ConfigEntry[
 ]
 
 
-class GeoSphereAustriaForecastCoordinator(DataUpdateCoordinator[NwpForecast]):
+class GeoSphereAustriaForecastCoordinator(TimestampDataUpdateCoordinator[NwpForecast]):
     """Class to manage fetching the forecast for one location."""
 
     config_entry: GeoSphereAustriaForecastConfigEntry

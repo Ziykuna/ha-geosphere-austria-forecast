@@ -19,5 +19,15 @@
                 "description": "Choose the location for the forecast."
             }
         }
+    },
+    "entity": {
+        "sensor": {
+            "last_update": {
+                "name": "Last update"
+            },
+            "model_run": {
+                "name": "Model run"
+            }
+        }
     }
 }

@@ -12,7 +12,7 @@ from .coordinator import (
     GeoSphereAustriaForecastCoordinator,
 )
 
-PLATFORMS = [Platform.WEATHER]
+PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
 
 
 async def async_setup_entry(

@@ -10,7 +10,7 @@ from pytest_homeassistant.common import MockConfigEntry, load_json_object_fixtur
 from zamg import NwpForecast, NwpForecastRecord
 
 from custom_components.geosphere_austria_forecast.const import DOMAIN
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, Platform
 from homeassistant.core import HomeAssistant
 
 
@@ -18,6 +18,19 @@ from homeassistant.core import HomeAssistant
 def frozen_time(freezer: FrozenDateTimeFactory) -> None:
     """Freeze the time between two forecast records."""
     freezer.move_to("2026-09-26T05:10:00+00:00")
+
+
+@pytest.fixture
+def platforms() -> list[Platform]:
+    """Return the platforms to set up; a test module can limit them."""
+    return [Platform.SENSOR, Platform.WEATHER]
+
+
+@pytest.fixture(autouse=True)
+def mock_platforms(platforms: list[Platform]) -> Generator[None]:
+    """Set up only the platforms the test asks for."""
+    with patch("custom_components.geosphere_austria_forecast.PLATFORMS", platforms):
+        yield
 
 
 @pytest.fixture

@@ -20,13 +20,24 @@ from homeassistant.components.weather import (
     DOMAIN as WEATHER_DOMAIN,
     SERVICE_GET_FORECASTS,
 )
-from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from . import init_integration
 
 ENTITY_ID = "weather.pixendorf"
+
+
+@pytest.fixture
+def platforms() -> list[Platform]:
+    """Set up only the weather platform."""
+    return [Platform.WEATHER]
 
 
 @pytest.mark.usefixtures("mock_nwp_client")

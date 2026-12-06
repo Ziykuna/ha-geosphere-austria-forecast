@@ -44,7 +44,7 @@ Locations that are close together can fall into the same 1 km cell of the foreca
 
 ## Supported functionality
 
-Each location adds one service device with a weather entity.
+Each location adds one service device with a weather entity and two diagnostic sensors.
 
 ### Weather
 
@@ -73,6 +73,11 @@ All values are forecasts from the weather model, not measurements. Precipitation
 
 To use the hourly forecast in automations and templates, use the [`weather.get_forecasts`](https://www.home-assistant.io/integrations/weather/#examples) action. The weather integration documentation shows an example.
 
+### Sensors
+
+- **Model run**: The reference time of the model run the forecast comes from, as GeoSphere Austria provides it. A new model run is available every three hours and is published some time after its reference time, so this sensor changes less often than the integration updates.
+- **Last update**: The time the integration last fetched the forecast successfully, even if the forecast has not changed since. While updates fail, it keeps showing the last successful update.
+
 ## Data updates
 
 The integration polls the forecast once per hour for each location. At the start of every hour, the weather entity moves on to the forecast for the new hour without a new request.
@@ -97,7 +102,7 @@ The GeoSphere Austria service could not be reached or did not respond in time. T
 
 ### Entities are unavailable
 
-The forecast could not be updated. Home Assistant tries again automatically, and the entities recover once the GeoSphere Austria service is available again. Each location is retried on its own, so a problem with one location does not affect the others.
+The forecast could not be updated. The **Last update** sensor shows when the last update succeeded. Home Assistant tries again automatically, and the entities recover once the GeoSphere Austria service is available again. Each location is retried on its own, so a problem with one location does not affect the others.
 
 ## Removing the integration
 
