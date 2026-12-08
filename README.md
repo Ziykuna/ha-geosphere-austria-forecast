@@ -44,7 +44,7 @@ Locations that are close together can fall into the same 1 km cell of the foreca
 
 ## Supported functionality
 
-Each location adds one service device with a weather entity and two diagnostic sensors.
+Each location adds one service device with a weather entity and sensors.
 
 ### Weather
 
@@ -75,19 +75,59 @@ To use the hourly forecast in automations and templates, use the [`weather.get_f
 
 ### Sensors
 
+The following sensors show the forecast for the current hour:
+
+- **Sunshine duration**: How many minutes of sunshine are expected during the hour.
+- **Global radiation**: The expected solar radiation on the ground during the hour.
+- **Snow limit**: The height above ground where falling snow melts, at the start of the hour.
+- **Precipitation type**: The most severe type of precipitation expected during the hour, such as drizzle or wet snow.
+- **Rain** (disabled by default): The amount of rain expected during the hour.
+- **Snowfall** (disabled by default): The amount of snow expected during the hour, as the depth of the melted water.
+- **CAPE** (disabled by default): The convective available potential energy at the start of the hour. Higher values mean that thunderstorms can become stronger.
+
+Two diagnostic sensors show how current the forecast is:
+
 - **Model run**: The reference time of the model run the forecast comes from, as GeoSphere Austria provides it. A new model run is available every three hours and is published some time after its reference time, so this sensor changes less often than the integration updates.
 - **Last update**: The time the integration last fetched the forecast successfully, even if the forecast has not changed since. While updates fail, it keeps showing the last successful update.
 
+## Actions
+
+### Get extra forecast data
+
+The `geosphere_austria_forecast.get_forecasts_extra` action returns the hourly values that the `weather.get_forecasts` action does not include. Both actions return the same hours. Select one or more weather entities of this integration as the target.
+
+```yaml
+action: geosphere_austria_forecast.get_forecasts_extra
+target:
+  entity_id: weather.home
+response_variable: extra
+```
+
+The response contains a `forecast` list for each weather entity. Each entry has the following values. A value is empty (`null`) if it is not available.
+
+| Value | Description | Applies to |
+| --- | --- | --- |
+| `datetime` | Time of the entry | |
+| `sunshine_duration` | Sunshine duration in minutes | Hour before |
+| `global_radiation` | Global radiation in W/m² | Hour before |
+| `rain` | Rain in mm | Hour before |
+| `snowfall` | Snow in mm of melted water | Hour before |
+| `snow_limit` | Height above ground where falling snow melts, in m | Time of the entry |
+| `cape` | Convective available potential energy in J/kg | Time of the entry |
+| `precipitation_type` | Most severe precipitation type, such as `drizzle` | Hour before |
+
+The precipitation types are `no_precipitation`, `rain`, `freezing_rain`, `dry_snow`, `wet_snow`, `rain_and_snow`, `ice_pellets`, `graupel`, `hail`, `drizzle`, `freezing_drizzle`, `moist_snow`, `intermittent_rain`, `intermittent_snow`, `intermittent_dry_snow`, `intermittent_rain_snow_mixture`, and `intermittent_wet_snow`.
+
 ## Data updates
 
-The integration polls the forecast once per hour for each location. At the start of every hour, the weather entity moves on to the forecast for the new hour without a new request.
+The integration polls the forecast once per hour for each location. At the start of every hour, the weather entity and the sensors move on to the forecast for the new hour without a new request.
 
-GeoSphere Austria allows 240 forecast requests per hour and 5 per second. Adding a location requests its forecast once to check the location and once more to set it up. When it updates the forecasts, the integration sends no more than 5 requests per second for all locations together. Using the `weather.get_forecasts` action does not cause any requests.
+GeoSphere Austria allows 240 forecast requests per hour and 5 per second. Adding a location requests its forecast once to check the location and once more to set it up. When it updates the forecasts, the integration sends no more than 5 requests per second for all locations together. Using the forecast actions does not cause any requests.
 
 ## Known limitations
 
 - Only an hourly forecast is available. The integration does not provide a daily forecast.
-- Values that the hourly forecast of Home Assistant has no field for, such as sunshine duration, global radiation, and snow line, are not provided.
+- The weather forecast of Home Assistant has no fields for values such as sunshine duration, global radiation, and snow limit, so weather cards cannot show them. Use the sensors or the **Get extra forecast data** action instead.
 - The GeoSphere Austria service can be slow to respond. Adding a location can take up to a minute.
 
 ## Troubleshooting

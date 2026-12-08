@@ -1,6 +1,6 @@
 """Weather platform for the GeoSphere Austria Forecast integration."""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 import math
 from typing import override
 
@@ -22,7 +22,7 @@ from homeassistant.const import (
     UnitOfSpeed,
     UnitOfTemperature,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, ServiceResponse, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.sun import get_observer_astral_event_next
@@ -32,12 +32,14 @@ from .coordinator import (
     GeoSphereAustriaForecastConfigEntry,
     GeoSphereAustriaForecastCoordinator,
 )
+from .forecast import (
+    RECORD_INTERVAL,
+    precipitation_type,
+    record_at,
+    sunshine_minutes,
+)
 
 PARALLEL_UPDATES = 0
-
-# Gusts and precipitation cover the hour that ends at a record's time; the
-# other values are valid at that time.
-_RECORD_INTERVAL = timedelta(hours=1)
 
 
 async def async_setup_entry(
@@ -47,20 +49,6 @@ async def async_setup_entry(
 ) -> None:
     """Add the weather entity for the location."""
     async_add_entities([GeoSphereAustriaForecastWeather(entry.runtime_data)])
-
-
-def _record_at(
-    records: tuple[NwpForecastRecord, ...], time: datetime
-) -> NwpForecastRecord | None:
-    """Return the record for the hour that starts at or before the given time."""
-    return next(
-        (
-            record
-            for record in records
-            if record.valid_time <= time < record.valid_time + _RECORD_INTERVAL
-        ),
-        None,
-    )
 
 
 def _condition(record: NwpForecastRecord, observer: Observer) -> str | None:
@@ -143,7 +131,17 @@ class GeoSphereAustriaForecastWeather(
     @property
     def _record(self) -> NwpForecastRecord | None:
         """Return the record for the current hour."""
-        return _record_at(self.coordinator.data.records, dt_util.utcnow())
+        return record_at(self.coordinator.data.records, dt_util.utcnow())
+
+    @property
+    def _upcoming_records(self) -> list[NwpForecastRecord]:
+        """Return the records from the hour in progress on."""
+        now = dt_util.utcnow()
+        return [
+            record
+            for record in self.coordinator.data.records
+            if record.valid_time > now
+        ]
 
     @property
     @override
@@ -206,8 +204,8 @@ class GeoSphereAustriaForecastWeather(
     def native_wind_gust_speed(self) -> float | None:
         """Return the wind gust speed for the hour in progress."""
         if (
-            record := _record_at(
-                self.coordinator.data.records, dt_util.utcnow() + _RECORD_INTERVAL
+            record := record_at(
+                self.coordinator.data.records, dt_util.utcnow() + RECORD_INTERVAL
             )
         ) is None:
             return None
@@ -217,9 +215,24 @@ class GeoSphereAustriaForecastWeather(
     @override
     def _async_forecast_hourly(self) -> list[Forecast] | None:
         """Return the hourly forecast from the hour in progress on."""
-        now = dt_util.utcnow()
         return [
-            _to_forecast(record, self._observer)
-            for record in self.coordinator.data.records
-            if record.valid_time > now
+            _to_forecast(record, self._observer) for record in self._upcoming_records
         ]
+
+    async def async_get_forecasts_extra(self) -> ServiceResponse:
+        """Return the hourly values that a Home Assistant forecast has no field for."""
+        return {
+            "forecast": [
+                {
+                    "datetime": record.valid_time.isoformat(),
+                    "sunshine_duration": sunshine_minutes(record),
+                    "global_radiation": record.surface_global_radiation,
+                    "rain": record.rainfall,
+                    "snowfall": record.snowfall,
+                    "snow_limit": record.snow_limit,
+                    "cape": record.convective_available_potential_energy,
+                    "precipitation_type": precipitation_type(record),
+                }
+                for record in self._upcoming_records
+            ]
+        }

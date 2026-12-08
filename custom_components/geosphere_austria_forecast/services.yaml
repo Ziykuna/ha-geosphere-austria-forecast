@@ -1,0 +1,5 @@
+get_forecasts_extra:
+  target:
+    entity:
+      domain: weather
+      integration: geosphere_austria_forecast

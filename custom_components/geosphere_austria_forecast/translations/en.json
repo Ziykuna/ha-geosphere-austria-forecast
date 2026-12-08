@@ -22,12 +22,58 @@
     },
     "entity": {
         "sensor": {
+            "cape": {
+                "name": "CAPE"
+            },
+            "global_radiation": {
+                "name": "Global radiation"
+            },
             "last_update": {
                 "name": "Last update"
             },
             "model_run": {
                 "name": "Model run"
+            },
+            "precipitation_type": {
+                "name": "Precipitation type",
+                "state": {
+                    "drizzle": "Drizzle",
+                    "dry_snow": "Dry snow",
+                    "freezing_drizzle": "Freezing drizzle",
+                    "freezing_rain": "Freezing rain",
+                    "graupel": "Graupel",
+                    "hail": "Hail",
+                    "ice_pellets": "Ice pellets",
+                    "intermittent_dry_snow": "Intermittent dry snow",
+                    "intermittent_rain": "Intermittent rain",
+                    "intermittent_rain_snow_mixture": "Intermittent rain and snow",
+                    "intermittent_snow": "Intermittent snow",
+                    "intermittent_wet_snow": "Intermittent wet snow",
+                    "moist_snow": "Moist snow",
+                    "no_precipitation": "No precipitation",
+                    "rain": "Rain",
+                    "rain_and_snow": "Rain and snow",
+                    "wet_snow": "Wet snow"
+                }
+            },
+            "rain": {
+                "name": "Rain"
+            },
+            "snow_limit": {
+                "name": "Snow limit"
+            },
+            "snowfall": {
+                "name": "Snowfall"
+            },
+            "sunshine_duration": {
+                "name": "Sunshine duration"
             }
+        }
+    },
+    "services": {
+        "get_forecasts_extra": {
+            "description": "Retrieves the hourly forecast values that the weather forecast of Home Assistant does not include, such as sunshine duration, global radiation, and snow limit.",
+            "name": "Get extra forecast data"
         }
     }
 }

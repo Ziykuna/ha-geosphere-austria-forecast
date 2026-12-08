@@ -14,6 +14,10 @@ from pytest_homeassistant.typing import WebSocketGenerator
 from syrupy.assertion import SnapshotAssertion
 from zamg import ZamgApiError
 
+from custom_components.geosphere_austria_forecast.const import DOMAIN
+from custom_components.geosphere_austria_forecast.services import (
+    SERVICE_GET_FORECASTS_EXTRA,
+)
 from homeassistant.components.weather import (
     ATTR_WEATHER_TEMPERATURE,
     ATTR_WEATHER_WIND_GUST_SPEED,
@@ -65,6 +69,25 @@ async def test_hourly_forecast(
         WEATHER_DOMAIN,
         SERVICE_GET_FORECASTS,
         {ATTR_ENTITY_ID: ENTITY_ID, "type": "hourly"},
+        blocking=True,
+        return_response=True,
+    )
+    assert response == snapshot
+
+
+@pytest.mark.usefixtures("mock_nwp_client")
+async def test_forecasts_extra(
+    hass: HomeAssistant,
+    snapshot: SnapshotAssertion,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test the extra forecast starts with the hour in progress."""
+    await init_integration(hass, mock_config_entry)
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_GET_FORECASTS_EXTRA,
+        {ATTR_ENTITY_ID: ENTITY_ID},
         blocking=True,
         return_response=True,
     )

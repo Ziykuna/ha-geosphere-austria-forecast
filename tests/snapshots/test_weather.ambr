@@ -1,4 +1,82 @@
 # serializer version: 1
+# name: test_forecasts_extra
+  dict({
+    'weather.pixendorf': dict({
+      'forecast': list([
+        dict({
+          'cape': 3.1,
+          'datetime': '2026-09-26T06:00:00+00:00',
+          'global_radiation': 272.3,
+          'precipitation_type': 'drizzle',
+          'rain': 0.4,
+          'snow_limit': 2750.5,
+          'snowfall': 0.1,
+          'sunshine_duration': 50.8,
+        }),
+        dict({
+          'cape': 0.0,
+          'datetime': '2026-09-26T07:00:00+00:00',
+          'global_radiation': 310.0,
+          'precipitation_type': 'intermittent_dry_snow',
+          'rain': 0.0,
+          'snow_limit': 2700.0,
+          'snowfall': 0.0,
+          'sunshine_duration': 45.0,
+        }),
+        dict({
+          'cape': 0.0,
+          'datetime': '2026-09-26T08:00:00+00:00',
+          'global_radiation': 240.0,
+          'precipitation_type': 'rain_and_snow',
+          'rain': 0.0,
+          'snow_limit': 2650.0,
+          'snowfall': 0.0,
+          'sunshine_duration': 15.0,
+        }),
+        dict({
+          'cape': 0.0,
+          'datetime': '2026-09-26T09:00:00+00:00',
+          'global_radiation': 180.0,
+          'precipitation_type': 'rain',
+          'rain': 0.0,
+          'snow_limit': 2600.0,
+          'snowfall': 0.0,
+          'sunshine_duration': 10.0,
+        }),
+        dict({
+          'cape': 0.0,
+          'datetime': '2026-09-26T10:00:00+00:00',
+          'global_radiation': 90.0,
+          'precipitation_type': 'no_precipitation',
+          'rain': 0.0,
+          'snow_limit': 2550.0,
+          'snowfall': 0.0,
+          'sunshine_duration': 0.0,
+        }),
+        dict({
+          'cape': 0.0,
+          'datetime': '2026-09-26T11:00:00+00:00',
+          'global_radiation': 40.0,
+          'precipitation_type': None,
+          'rain': 0.0,
+          'snow_limit': 2500.0,
+          'snowfall': 0.0,
+          'sunshine_duration': 0.0,
+        }),
+        dict({
+          'cape': None,
+          'datetime': '2026-09-26T12:00:00+00:00',
+          'global_radiation': None,
+          'precipitation_type': None,
+          'rain': None,
+          'snow_limit': None,
+          'snowfall': None,
+          'sunshine_duration': None,
+        }),
+      ]),
+    }),
+  })
+# ---
 # name: test_hourly_forecast
   dict({
     'weather.pixendorf': dict({

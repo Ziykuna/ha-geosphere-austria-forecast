@@ -1,0 +1,26 @@
+{
+  "entity": {
+    "sensor": {
+      "cape": {
+        "default": "mdi:weather-lightning"
+      },
+      "precipitation_type": {
+        "default": "mdi:weather-snowy-rainy"
+      },
+      "snow_limit": {
+        "default": "mdi:image-filter-hdr"
+      },
+      "snowfall": {
+        "default": "mdi:weather-snowy"
+      },
+      "sunshine_duration": {
+        "default": "mdi:weather-sunny"
+      }
+    }
+  },
+  "services": {
+    "get_forecasts_extra": {
+      "service": "mdi:weather-cloudy-clock"
+    }
+  }
+}
